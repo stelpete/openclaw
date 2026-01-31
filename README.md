@@ -1,61 +1,9 @@
-# Genkit Eval Framework for UI generation
+Lit implementation of A2UI.
 
-This is for evaluating A2UI (v0.8) against various LLMs.
+Important: The sample code provided is for demonstration purposes and illustrates the mechanics of A2UI and the Agent-to-Agent (A2A) protocol. When building production applications, it is critical to treat any agent operating outside of your direct control as a potentially untrusted entity.
 
-## Setup
+All operational data received from an external agent—including its AgentCard, messages, artifacts, and task statuses—should be handled as untrusted input. For example, a malicious agent could provide crafted data in its fields (e.g., name, skills.description) that, if used without sanitization to construct prompts for a Large Language Model (LLM), could expose your application to prompt injection attacks.
 
-To use the models, you need to set the following environment variables with your API keys:
+Similarly, any UI definition or data stream received must be treated as untrusted. Malicious agents could attempt to spoof legitimate interfaces to deceive users (phishing), inject malicious scripts via property values (XSS), or generate excessive layout complexity to degrade client performance (DoS). If your application supports optional embedded content (such as iframes or web views), additional care must be taken to prevent exposure to malicious external sites.
 
-- `GEMINI_API_KEY`
-- `OPENAI_API_KEY`
-- `ANTHROPIC_API_KEY`
-
-You can set these in a `.env` file in the root of the project, or in your shell's configuration file (e.g., `.bashrc`, `.zshrc`).
-
-You also need to install dependencies before running:
-
-```bash
-pnpm install
-```
-
-## Running all evals (warning: can use *lots* of model quota)
-
-To run the flow, use the following command:
-
-```bash
-pnpm run evalAll
-```
-
-## Running a Single Test
-
-You can run the script for a single model and data point by using the `--model` and `--prompt` command-line flags. This is useful for quick tests and debugging.
-
-### Syntax
-
-```bash
-pnpm run eval -- --model='<model_name>' --prompt=<prompt_name>
-```
-
-### Example
-
-To run the test with the `gpt-5-mini (reasoning: minimal)` model and the `generateDogUIs` prompt, use the following command:
-
-```bash
-pnpm run eval -- --model='gpt-5-mini (reasoning: minimal)' --prompt=generateDogUIs
-```
-
-## Controlling Output
-
-By default, the script only prints the summary table and any errors that occur during generation. To see the full JSON output for each successful generation, use the `--verbose` flag.
-
-To keep the input and output for each run in separate files, specify the `--keep=<output_dir>` flag, which will create a directory hierarchy with the input and output for each LLM call in separate files.
-
-### Example
-
-```bash
-pnpm run evalAll -- --verbose
-```
-
-```bash
-pnpm run evalAll -- --keep=output
-```
+Developer Responsibility: Failure to properly validate data and strictly sandbox rendered content can introduce severe vulnerabilities. Developers are responsible for implementing appropriate security measures—such as input sanitization, Content Security Policies (CSP), strict isolation for optional embedded content, and secure credential handling—to protect their systems and users.

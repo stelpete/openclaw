@@ -1,36 +1,108 @@
 {
-  "name": "a2ui_genkit_eval",
-  "version": "1.0.0",
-  "main": "lib/index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc",
-    "eval": "dotenv -- tsx src/index.ts",
-    "evalAll": "pnpm run eval",
-    "evalGemini": "pnpm run eval -- --model=gemini-2.5-flash --prompt=travelItinerary",
-    "evalGpt": "pnpm run eval -- --model=gpt-5-mini --prompt=travelItinerary",
-    "evalClaude": "pnpm run eval -- --model=claude-4-sonnet --prompt=travelItinerary",
-    "start": "genkit start",
-    "genkit:dev": "genkit start -- tsx --watch src/dev.ts",
-    "format": "prettier --write src/**/*.ts"
+  "name": "@a2ui/lit",
+  "version": "0.8.1",
+  "description": "A2UI Lit Library",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./0.8": {
+      "types": "./dist/src/0.8/core.d.ts",
+      "default": "./dist/src/0.8/core.js"
+    },
+    "./ui": {
+      "types": "./dist/src/0.8/ui/ui.d.ts",
+      "default": "./dist/src/0.8/ui/ui.js"
+    }
   },
+  "type": "module",
+  "scripts": {
+    "prepack": "npm run build",
+    "build": "wireit",
+    "build:tsc": "wireit",
+    "dev": "npm run serve --watch",
+    "test": "wireit",
+    "serve": "wireit",
+    "copy-spec": "wireit"
+  },
+  "wireit": {
+    "copy-spec": {
+      "command": "mkdir -p src/0.8/schemas && cp ../../specification/0.8/json/*.json src/0.8/schemas",
+      "files": [
+        "../../specification/0.8/json/*.json"
+      ],
+      "output": [
+        "src/0.8/schemas/*.json"
+      ]
+    },
+    "serve": {
+      "command": "vite dev",
+      "dependencies": [
+        "build"
+      ],
+      "service": true
+    },
+    "test": {
+      "command": "node --test --enable-source-maps --test-reporter spec dist/src/0.8/*.test.js",
+      "dependencies": [
+        "build"
+      ]
+    },
+    "build": {
+      "dependencies": [
+        "build:tsc"
+      ]
+    },
+    "build:tsc": {
+      "command": "tsc -b --pretty",
+      "env": {
+        "FORCE_COLOR": "1"
+      },
+      "dependencies": [
+        "copy-spec"
+      ],
+      "files": [
+        "src/**/*.ts",
+        "src/**/*.json",
+        "tsconfig.json"
+      ],
+      "output": [
+        "dist/",
+        "!dist/**/*.min.js{,.map}"
+      ],
+      "clean": "if-file-deleted"
+    }
+  },
+  "repository": {
+    "directory": "renderers/lit",
+    "type": "git",
+    "url": "git+https://github.com/google/A2UI.git"
+  },
+  "files": [
+    "dist/src"
+  ],
   "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "author": "Google",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/google/A2UI/issues"
+  },
+  "homepage": "https://github.com/google/A2UI/tree/main/web#readme",
   "devDependencies": {
-    "@types/yargs": "^17.0.34",
-    "dotenv-cli": "^10.0.0",
-    "prettier": "^3.6.2",
-    "tsx": "^4.20.5",
-    "typescript": "^5.9.2",
-    "yargs": "^18.0.0"
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^24.10.1",
+    "google-artifactregistry-auth": "^3.5.0",
+    "typescript": "^5.8.3",
+    "wireit": "^0.15.0-pre.2"
   },
   "dependencies": {
-    "@genkit-ai/compat-oai": "^1.19.2",
-    "@genkit-ai/google-genai": "^1.19.3",
-    "@genkit-ai/vertexai": "^1.19.3",
-    "genkit": "^1.19.2",
-    "genkitx-anthropic": "^0.25.0"
+    "@lit-labs/signals": "^0.1.3",
+    "@lit/context": "^1.1.4",
+    "lit": "^3.3.1",
+    "markdown-it": "^14.1.0",
+    "signal-utils": "^0.21.1"
   }
 }

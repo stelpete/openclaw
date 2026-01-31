@@ -14,31 +14,79 @@
  limitations under the License.
  */
 
-export function extractJsonFromMarkdown(markdown: string): any[] {
-  const jsonBlockRegex = /```json\s*([\s\S]*?)\s*```/g;
-  const matches = [...markdown.matchAll(jsonBlockRegex)];
-  const results: any[] = [];
+import { A2uiMessageProcessor } from "../../data/model-processor.js";
+import { NumberValue, type StringValue } from "../../types/primitives.js";
+import { type AnyComponentNode } from "../../types/types.js";
 
-  for (const match of matches) {
-    if (match[1]) {
-      const content = match[1].trim();
-      // Try parsing as a single JSON object first
-      try {
-        results.push(JSON.parse(content));
-      } catch (error) {
-        // If that fails, try parsing as JSONL (line by line)
-        const lines = content.split("\n");
-        for (const line of lines) {
-          if (line.trim()) {
-            try {
-              results.push(JSON.parse(line));
-            } catch (e2) {
-              // Ignore invalid lines
-            }
-          }
-        }
+export function extractStringValue(
+  val: StringValue | null,
+  component: AnyComponentNode | null,
+  processor: A2uiMessageProcessor | null,
+  surfaceId: string | null
+): string {
+  if (val !== null && typeof val === "object") {
+    if ("literalString" in val) {
+      return val.literalString ?? "";
+    } else if ("literal" in val && val.literal !== undefined) {
+      return val.literal ?? "";
+    } else if (val && "path" in val && val.path) {
+      if (!processor || !component) {
+        return "(no model)";
       }
+
+      const textValue = processor.getData(
+        component,
+        val.path,
+        surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
+      );
+
+      if (textValue === null || typeof textValue !== "string") {
+        return "";
+      }
+
+      return textValue;
     }
   }
-  return results;
+
+  return "";
+}
+
+export function extractNumberValue(
+  val: NumberValue | null,
+  component: AnyComponentNode | null,
+  processor: A2uiMessageProcessor | null,
+  surfaceId: string | null
+): number {
+  if (val !== null && typeof val === "object") {
+    if ("literalNumber" in val) {
+      return val.literalNumber ?? 0;
+    } else if ("literal" in val && val.literal !== undefined) {
+      return val.literal ?? 0;
+    } else if (val && "path" in val && val.path) {
+      if (!processor || !component) {
+        return -1;
+      }
+
+      let numberValue = processor.getData(
+        component,
+        val.path,
+        surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
+      );
+
+      if (typeof numberValue === "string") {
+        numberValue = Number.parseInt(numberValue, 10);
+        if (Number.isNaN(numberValue)) {
+          numberValue = null;
+        }
+      }
+
+      if (numberValue === null || typeof numberValue !== "number") {
+        return -1;
+      }
+
+      return numberValue;
+    }
+  }
+
+  return 0;
 }
